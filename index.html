@@ -508,6 +508,93 @@
       margin-top: 8px;
       display: none;
     }
+  
+    /* Custom Mobile/Tablet Numeric Keypad (matching user image) */
+    .numpad-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.22);
+      z-index: 9998;
+      display: none;
+    }
+    .numpad-backdrop.open { display: block; }
+    .numpad-sheet {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #e5e9f0;
+      border-top-left-radius: 20px;
+      border-top-right-radius: 20px;
+      box-shadow: 0 -8px 30px rgba(15, 23, 42, 0.18);
+      padding: 10px 10px calc(12px + env(safe-area-inset-bottom, 0px));
+      z-index: 9999;
+      display: none;
+      max-width: 560px;
+      margin: 0 auto;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+    .numpad-sheet.open { display: block; }
+    .numpad-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1.08fr;
+      grid-template-rows: repeat(4, 56px);
+      gap: 8px;
+    }
+    .np-key {
+      background: #ffffff;
+      border: none;
+      border-radius: 14px;
+      font-size: 1.55rem;
+      font-weight: 500;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+      transition: transform 0.06s ease, background 0.1s ease;
+    }
+    .np-key:active {
+      background: #dbeafe;
+      transform: scale(0.97);
+    }
+    .np-key.np-del {
+      grid-column: 4;
+      grid-row: 1 / span 2;
+      background: #ffffff;
+      color: #0f172a;
+    }
+    .np-key.np-done {
+      grid-column: 4;
+      grid-row: 3 / span 2;
+      background: #0b4a94;
+      color: #ffffff;
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+    .np-key.np-done:active {
+      background: #083973;
+    }
+    .np-key.np-000 {
+      font-size: 1.35rem;
+    }
+    .np-key.np-dot {
+      font-size: 1.8rem;
+      font-weight: 700;
+    }
+    .np-key.np-disabled {
+      opacity: 0.35;
+      pointer-events: none;
+    }
+    input.np-active {
+      border-color: #0b4a94 !important;
+      box-shadow: 0 0 0 3px rgba(11, 74, 148, 0.2) !important;
+      background: #eff6ff !important;
+    }
+
   </style>
 </head>
 <body>
@@ -791,6 +878,10 @@ function switchTab(tabId) {
   document.getElementById(tabId).classList.add('active');
   document.getElementById('btn-' + tabId).classList.add('active');
   if (tabId === 'tab-barem') renderBaremTable();
+  if (tabId === 'tab-all' && !isTouchDevice()) {
+    const el = document.getElementById('all-h-be1');
+    if (el) { el.focus(); el.select(); }
+  }
 }
 
 function renderTankSelector() {
@@ -1200,13 +1291,178 @@ function renderBaremTable() {
   tbody.innerHTML = html;
 }
 
+
+// CUSTOM NUMERIC KEYPAD (matching user image)
+let activeNpInput = null;
+let npReplaceOnFirstPress = false;
+
+function isTouchDevice() {
+  const hasTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+  const coarsePointer = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+  const mobileUA = /Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(navigator.userAgent || '');
+  return (hasTouch && coarsePointer) || mobileUA;
+}
+
+function openNumpad(inputEl) {
+  if (!inputEl) return;
+  if (activeNpInput && activeNpInput !== inputEl) {
+    activeNpInput.classList.remove('np-active');
+  }
+  activeNpInput = inputEl;
+  activeNpInput.classList.add('np-active');
+  // If value is '0', replace it cleanly on first digit press
+  npReplaceOnFirstPress = (inputEl.value === '0');
+
+  const allowsDecimal = inputEl.getAttribute('inputmode') === 'decimal' || (inputEl.getAttribute('step') && inputEl.getAttribute('step').includes('.'));
+  const dotBtn = document.getElementById('npDotBtn');
+  if (dotBtn) {
+    dotBtn.classList.toggle('np-disabled', !allowsDecimal);
+  }
+
+  document.getElementById('numpadBackdrop').classList.add('open');
+  document.getElementById('numpadSheet').classList.add('open');
+
+  // Scroll input comfortably into view above the numpad
+  setTimeout(() => {
+    inputEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, 50);
+}
+
+function closeNumpad() {
+  if (activeNpInput) {
+    activeNpInput.classList.remove('np-active');
+    activeNpInput = null;
+  }
+  document.getElementById('numpadBackdrop').classList.remove('open');
+  document.getElementById('numpadSheet').classList.remove('open');
+}
+
+function npTriggerInput(el) {
+  el.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
+function npPress(val) {
+  if (!activeNpInput) return;
+  let cur = activeNpInput.value || '';
+  if (npReplaceOnFirstPress && val !== '.') {
+    cur = '';
+  }
+  npReplaceOnFirstPress = false;
+
+  if (val === '.') {
+    if (cur.includes('.')) return;
+    cur = cur === '' ? '0.' : cur + '.';
+  } else {
+    cur += val;
+  }
+  activeNpInput.value = cur;
+  npTriggerInput(activeNpInput);
+}
+
+function npBackspace() {
+  if (!activeNpInput) return;
+  npReplaceOnFirstPress = false;
+  let cur = activeNpInput.value || '';
+  activeNpInput.value = cur.slice(0, -1);
+  npTriggerInput(activeNpInput);
+}
+
+function npDone() {
+  if (!activeNpInput) return;
+  const el = activeNpInput;
+  const id = el.id || '';
+
+  // Check if input is in the 4-tank overview Enter sequence
+  for (const prefix of ENTER_COL_SEQUENCE) {
+    if (id.startsWith(prefix)) {
+      const tankId = id.slice(prefix.length);
+      const idx = TANK_META.findIndex(m => m.id === tankId);
+      if (idx !== -1) {
+        let targetPrefix = prefix;
+        let targetIdx = idx + 1;
+        if (targetIdx >= TANK_META.length) {
+          targetIdx = 0;
+          const curColPos = ENTER_COL_SEQUENCE.indexOf(prefix);
+          const nextColPos = (curColPos + 1) % ENTER_COL_SEQUENCE.length;
+          targetPrefix = ENTER_COL_SEQUENCE[nextColPos];
+        }
+        const nextEl = document.getElementById(targetPrefix + TANK_META[targetIdx].id);
+        if (nextEl) {
+          openNumpad(nextEl);
+          return;
+        }
+      }
+    }
+  }
+
+  // Otherwise just close the numpad
+  closeNumpad();
+}
+
+// Intercept touch/click on numeric inputs to show our custom keypad instead of system keyboard
+function attachCustomNumpadListeners() {
+  document.addEventListener('pointerdown', function(e) {
+    const target = e.target;
+    if (target && target.tagName === 'INPUT' && target.type === 'number') {
+      const isTouchInteraction = (e.pointerType === 'touch' || e.pointerType === 'pen') || isTouchDevice();
+      if (isTouchInteraction) {
+        e.preventDefault();
+        target.setAttribute('readonly', 'readonly');
+        openNumpad(target);
+      } else {
+        target.removeAttribute('readonly');
+      }
+    }
+  });
+}
+
 // Init
+attachCustomNumpadListeners();
 document.getElementById('inputDateTime').addEventListener('change', () => { dtManuallyEdited = true; });
 document.getElementById('inputDateTime').addEventListener('input', () => { dtManuallyEdited = true; });
 setCurrentDateTime(true);
 renderTankSelector();
 initAllTanksTable();
 calculateSingle();
+window.addEventListener('DOMContentLoaded', () => {
+  const firstHeightInput = document.getElementById('all-h-be1');
+  if (firstHeightInput && !isTouchDevice()) {
+    firstHeightInput.removeAttribute('readonly');
+    firstHeightInput.focus();
+    firstHeightInput.select();
+  }
+});
 </script>
+
+<!-- Custom Numeric Keypad -->
+<div class="numpad-backdrop" id="numpadBackdrop" onclick="closeNumpad()"></div>
+<div class="numpad-sheet" id="numpadSheet" role="dialog" aria-label="Bàn phím nhập số">
+  <div class="numpad-grid">
+    <button type="button" class="np-key" onclick="npPress('1')">1</button>
+    <button type="button" class="np-key" onclick="npPress('2')">2</button>
+    <button type="button" class="np-key" onclick="npPress('3')">3</button>
+    <button type="button" class="np-key np-del" onclick="npBackspace()" aria-label="Xóa">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"></path>
+        <line x1="18" y1="9" x2="12" y2="15"></line>
+        <line x1="12" y1="9" x2="18" y2="15"></line>
+      </svg>
+    </button>
+
+    <button type="button" class="np-key" onclick="npPress('4')">4</button>
+    <button type="button" class="np-key" onclick="npPress('5')">5</button>
+    <button type="button" class="np-key" onclick="npPress('6')">6</button>
+
+    <button type="button" class="np-key" onclick="npPress('7')">7</button>
+    <button type="button" class="np-key" onclick="npPress('8')">8</button>
+    <button type="button" class="np-key" onclick="npPress('9')">9</button>
+    <button type="button" class="np-key np-done" onclick="npDone()">Xong</button>
+
+    <button type="button" class="np-key np-000" onclick="npPress('000')">000</button>
+    <button type="button" class="np-key" onclick="npPress('0')">0</button>
+    <button type="button" class="np-key np-dot" id="npDotBtn" onclick="npPress('.')">.</button>
+  </div>
+</div>
+
 </body>
 </html>
