@@ -646,6 +646,26 @@
       table.overview-table th, table.overview-table td {
         padding: 8px 6px;
       }
+      table.overview-table th .th-label {
+        display: block;
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: var(--text);
+        line-height: 1.15;
+      }
+      table.overview-table th .th-unit {
+        display: block;
+        font-size: 0.68rem;
+        font-weight: 600;
+        color: var(--muted);
+        margin-top: 2px;
+        line-height: 1.1;
+      }
+      table.overview-table th.col-hn,
+      table.overview-table td.col-hn {
+        width: 64px;
+        max-width: 64px;
+      }
       table.overview-table th:first-child,
       table.overview-table td:first-child {
         position: sticky;
@@ -721,6 +741,18 @@
       cursor: pointer;
     }
 
+      table.overview-table th .th-unit::before {
+      content: " (";
+    }
+    table.overview-table th .th-unit::after {
+      content: ")";
+    }
+    @media (max-width: 768px) {
+      table.overview-table th .th-unit::before,
+      table.overview-table th .th-unit::after {
+        content: none;
+      }
+    }
   </style>
 </head>
 <body>
@@ -871,14 +903,14 @@
             <tr>
               <th>Bể</th>
               <th>Mặt hàng / Vòi</th>
-              <th class="col-h">Chiều cao (mm)</th>
-              <th class="col-hn" title="Chiều cao nước đáy bể Hn (mm)">Nước (mm)</th>
-              <th>Tồn thực tế (Lít)</th>
-              <th>Tồn đầu ca (Lít)</th>
-              <th>Lượng bán (Lít)</th>
-              <th>Tồn sổ sách (Lít)</th>
-              <th>Hc sổ sách (mm)</th>
-              <th>Chênh lệch (Lít)</th>
+              <th class="col-h"><span class="th-label">Chiều cao</span><span class="th-unit">mm</span></th>
+              <th class="col-hn" title="Chiều cao nước đáy bể Hn (mm)"><span class="th-label">Nước</span><span class="th-unit">mm</span></th>
+              <th><span class="th-label">Tồn thực tế</span><span class="th-unit">Lít</span></th>
+              <th><span class="th-label">Tồn đầu ca</span><span class="th-unit">Lít</span></th>
+              <th><span class="th-label">Lượng bán</span><span class="th-unit">Lít</span></th>
+              <th><span class="th-label">Tồn sổ sách</span><span class="th-unit">Lít</span></th>
+              <th><span class="th-label">Hc sổ sách</span><span class="th-unit">mm</span></th>
+              <th><span class="th-label">Chênh lệch</span><span class="th-unit">Lít</span></th>
             </tr>
           </thead>
           <tbody id="allTanksBody"></tbody>
