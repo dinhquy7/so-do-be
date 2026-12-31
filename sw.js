@@ -1,4 +1,4 @@
-const CACHE_NAME = 'do-be-ch42-v4';
+const CACHE_NAME = 'do-be-ch42-v5';
 const ASSETS = [
   './',
   './index.html',

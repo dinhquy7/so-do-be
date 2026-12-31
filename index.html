@@ -95,22 +95,33 @@
     }
 
     .brand-icon-wrap {
-      width: 38px;
-      height: 38px;
+      width: 40px;
+      height: 40px;
+      padding: 0;
       border-radius: 11px;
       background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
       overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+
+    .brand-icon-wrap:hover {
+      opacity: 0.92;
+    }
+
+    .brand-icon-wrap:active {
+      transform: scale(0.92);
     }
 
     .brand-icon {
-      width: 36px;
-      height: 36px;
+      width: 100%;
+      height: 100%;
       display: block;
     }
 
@@ -588,114 +599,6 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* REPORT OPTIONS & PREVIEW DRAWER */
-    .report-panel {
-      margin-top: 14px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: var(--surface-2);
-      overflow: hidden;
-    }
-
-    .report-panel-toggle {
-      width: 100%;
-      background: transparent;
-      border: none;
-      padding: 11px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: var(--primary);
-      cursor: pointer;
-    }
-
-    .report-panel-toggle .chev {
-      transition: transform 0.2s ease;
-    }
-
-    .report-panel.open .report-panel-toggle .chev {
-      transform: rotate(180deg);
-    }
-
-    .report-panel-body {
-      display: none;
-      padding: 0 14px 14px;
-      border-top: 1px solid var(--border);
-    }
-
-    .report-panel.open .report-panel-body {
-      display: block;
-    }
-
-    .opt-row {
-      margin-top: 11px;
-    }
-
-    .opt-label {
-      font-size: 0.75rem;
-      font-weight: 700;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
-      margin-bottom: 6px;
-    }
-
-    .chip-group {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .chip {
-      padding: 6px 11px;
-      border-radius: 999px;
-      border: 1.5px solid var(--border-strong);
-      background: #fff;
-      color: var(--text);
-      font-size: 0.79rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.14s ease;
-    }
-
-    .chip.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
-    }
-
-    .report-preview-box {
-      margin-top: 10px;
-      background: #ffffff;
-      border: 1px solid var(--border-strong);
-      border-radius: 10px;
-      padding: 11px 13px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.82rem;
-      line-height: 1.5;
-      color: var(--text);
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-
-    .a2hs-hint {
-      display: none;
-      margin-top: 12px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      font-size: 0.78rem;
-      color: #1e3a8a;
-      line-height: 1.45;
-    }
-
-    .a2hs-hint strong {
-      color: var(--primary-dark);
-    }
-
     /* MOBILE STICKY ACTION BAR */
     .mobile-bottom-bar {
       display: none;
@@ -960,14 +863,9 @@
       }
 
       .brand-icon-wrap {
-        width: 36px;
-        height: 36px;
+        width: 38px;
+        height: 38px;
         border-radius: 10px;
-      }
-
-      .brand-icon {
-        width: 34px;
-        height: 34px;
       }
 
       .app-header h1 {
@@ -1217,15 +1115,6 @@
         display: none;
       }
 
-      .report-panel {
-        background: var(--surface);
-        margin-top: 10px;
-      }
-
-      .a2hs-hint.visible {
-        display: block;
-      }
-
       /* Mobile Sticky Bottom Action Bar */
       .mobile-bottom-bar {
         position: fixed;
@@ -1281,9 +1170,9 @@
 <div class="container">
   <header class="app-header">
     <div class="brand">
-      <div class="brand-icon-wrap">
+      <button type="button" class="brand-icon-wrap" id="btnLogoReset" onclick="reloadFresh()" title="Tải lại trang và xóa trắng dữ liệu" aria-label="Tải lại trang và xóa trắng dữ liệu">
         <img src="favicon.svg" alt="Logo Đo Bể CH 42" class="brand-icon" />
-      </div>
+      </button>
       <div class="brand-text">
         <h1>ĐO BỂ XĂNG DẦU</h1>
         <div class="brand-sub">
@@ -1357,47 +1246,6 @@
           <span>Lệch: <strong id="sumDo2Diff">—</strong></span>
         </div>
       </div>
-    </div>
-
-    <div class="report-panel" id="reportPanel">
-      <button type="button" class="report-panel-toggle" onclick="toggleReportPanel()">
-        <span>Tùy chỉnh &amp; xem trước mẫu báo cáo copy</span>
-        <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
-      </button>
-      <div class="report-panel-body">
-        <div class="opt-row">
-          <div class="opt-label">Ca trực (tùy chọn)</div>
-          <div class="chip-group" id="shiftChips">
-            <button type="button" class="chip active" data-shift="" onclick="setShift('')">Mặc định</button>
-            <button type="button" class="chip" data-shift="Ca 1" onclick="setShift('Ca 1')">Ca 1</button>
-            <button type="button" class="chip" data-shift="Ca 2" onclick="setShift('Ca 2')">Ca 2</button>
-            <button type="button" class="chip" data-shift="Ca 3" onclick="setShift('Ca 3')">Ca 3</button>
-            <button type="button" class="chip" data-shift="Nhập hàng" onclick="setShift('Nhập hàng')">Nhập hàng</button>
-          </div>
-        </div>
-
-        <div class="opt-row">
-          <div class="opt-label">Làm nổi bật số Lít (Zalo / SMS / Chat)</div>
-          <div class="chip-group" id="styleChips">
-            <button type="button" class="chip active" data-style="bracket" onclick="setReportStyle('bracket')">【1.108 L】 (Zalo/SMS)</button>
-            <button type="button" class="chip" data-style="arrow" onclick="setReportStyle('arrow')">▸ 1.108 L</button>
-            <button type="button" class="chip" data-style="bold" onclick="setReportStyle('bold')">**1.108 L** (In đậm)</button>
-          </div>
-        </div>
-
-        <div class="opt-row">
-          <label style="display:inline-flex; align-items:center; gap:7px; font-size:0.82rem; font-weight:600; color:var(--text); cursor:pointer;">
-            <input type="checkbox" id="chkIncludeBook" onchange="onIncludeBookChange()" style="width:16px; height:16px; accent-color:var(--primary);" />
-            Kèm đối soát sổ sách &amp; chênh lệch (nếu có nhập)
-          </label>
-        </div>
-
-        <div class="report-preview-box" id="reportPreviewBox"></div>
-      </div>
-    </div>
-
-    <div class="a2hs-hint" id="a2hsHint">
-      <strong>Mẹo dùng nhanh như App:</strong> Nhấn nút <strong>Chia sẻ (↑)</strong> trên Safari/Chrome iOS (hoặc dấu <strong>⋮</strong> trên Android) rồi chọn <strong>Thêm vào Màn hình chính (Add to Home Screen)</strong>.
     </div>
   </main>
 </div>
@@ -1484,10 +1332,7 @@ const STORAGE_KEY = 'ch42_tank_state_v2';
 const PREF_KEY = 'ch42_tank_prefs_v2';
 
 let prefs = {
-  showBook: false,
-  shift: '',
-  reportStyle: 'bracket', // 'bracket' | 'arrow' | 'bold'
-  includeBookInReport: false
+  showBook: false
 };
 
 let lastClearedSnapshot = null;
@@ -1537,9 +1382,6 @@ function formatClockParts(date = new Date()) {
 function updateHeaderClock() {
   const el = document.getElementById('headerClock');
   if (el) el.textContent = formatClockParts().header;
-  if (document.getElementById('reportPanel')?.classList.contains('open')) {
-    updateReportPreview();
-  }
 }
 
 // Barem lookups
@@ -1604,15 +1446,6 @@ function applyPrefsUI() {
   const btn = document.getElementById('btnToggleBook');
   if (card) card.classList.toggle('show-book', !!prefs.showBook);
   if (btn) btn.classList.toggle('active', !!prefs.showBook);
-
-  document.querySelectorAll('#shiftChips .chip').forEach(ch => {
-    ch.classList.toggle('active', ch.dataset.shift === prefs.shift);
-  });
-  document.querySelectorAll('#styleChips .chip').forEach(ch => {
-    ch.classList.toggle('active', ch.dataset.style === prefs.reportStyle);
-  });
-  const chk = document.getElementById('chkIncludeBook');
-  if (chk) chk.checked = !!prefs.includeBookInReport;
 }
 
 function toggleBookMode() {
@@ -1622,32 +1455,11 @@ function toggleBookMode() {
   updateDoneButtonLabel();
 }
 
-function toggleReportPanel() {
-  const panel = document.getElementById('reportPanel');
-  panel.classList.toggle('open');
-  if (panel.classList.contains('open')) {
-    updateReportPreview();
-  }
-}
-
-function setShift(shift) {
-  prefs.shift = shift;
-  savePrefs();
-  applyPrefsUI();
-  updateReportPreview();
-}
-
-function setReportStyle(style) {
-  prefs.reportStyle = style;
-  savePrefs();
-  applyPrefsUI();
-  updateReportPreview();
-}
-
-function onIncludeBookChange() {
-  prefs.includeBookInReport = document.getElementById('chkIncludeBook').checked;
-  savePrefs();
-  updateReportPreview();
+function reloadFresh() {
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+  } catch (e) {}
+  window.location.reload();
 }
 
 function getCurrentValuesSnapshot() {
@@ -1992,15 +1804,10 @@ function recalcAllTanks() {
 
   saveValuesToStorage();
   syncNumpadPreview();
-  if (document.getElementById('reportPanel')?.classList.contains('open')) {
-    updateReportPreview();
-  }
 }
 
-// REPORT FORMATTING & COPY
+// REPORT FORMATTING & COPY (Fixed default: 【... L】 + auto-include book diff if entered)
 function emphasizeLiters(litersStr) {
-  if (prefs.reportStyle === 'bold') return `**${litersStr} L**`;
-  if (prefs.reportStyle === 'arrow') return `▸ ${litersStr} L`;
   return `【${litersStr} L】`;
 }
 
@@ -2012,7 +1819,7 @@ function buildTankLine(id) {
   const waterPart = r.hn > 0 ? ` (Nước ${r.hn}mm)` : '';
   let line = `- ${m.short}: ${hDisplay}mm${waterPart} -> ${emphasizeLiters(actStr)}`;
 
-  if (prefs.includeBookInReport && r.hasBook) {
+  if (r.hasBook) {
     const bookStr = fmtNum(r.book, r.book % 1 !== 0 ? 1 : 0);
     if (r.hasH) {
       const diff = r.actVol - r.book;
@@ -2037,47 +1844,31 @@ function generateReportText() {
   }
 
   const clock = formatClockParts();
-  const shiftPart = prefs.shift ? ` - ${prefs.shift}` : '';
-  const isBold = prefs.reportStyle === 'bold';
-  const wrapTitle = text => isBold ? `**${text}**` : text;
-
   const sections = [
-    wrapTitle(`ĐO BỂ CH 42${shiftPart} - ${clock.time} - ${clock.date}`)
+    `ĐO BỂ CH 42 - ${clock.time} - ${clock.date}`
   ];
 
   // XĂNG (B1 / B2)
   if (hasB1 && hasB2) {
     const gasTotal = (lastCalcRes.be1?.actVol || 0) + (lastCalcRes.be2?.actVol || 0);
     const gasTotalStr = fmtNum(gasTotal, gasTotal % 1 !== 0 ? 1 : 0);
-    const gasHeader = isBold
-      ? `**XĂNG (Tổng: ${gasTotalStr} L)**`
-      : (prefs.reportStyle === 'bracket'
-          ? `XĂNG (Tổng: 【${gasTotalStr} L】)`
-          : `XĂNG (Tổng: ▸ ${gasTotalStr} L)`);
-    sections.push([gasHeader, '', buildTankLine('be1'), buildTankLine('be2')].join('\n'));
+    sections.push([`XĂNG (Tổng: 【${gasTotalStr} L】)`, '', buildTankLine('be1'), buildTankLine('be2')].join('\n'));
   } else if (hasB1 || hasB2) {
     const singleId = hasB1 ? 'be1' : 'be2';
-    sections.push([wrapTitle('XĂNG'), buildTankLine(singleId)].join('\n'));
+    sections.push(['XĂNG', buildTankLine(singleId)].join('\n'));
   }
 
   // DẦU DO 0,001S-V (B3)
   if (hasB3) {
-    sections.push([wrapTitle('DẦU DO 0,001S-V'), buildTankLine('be3')].join('\n'));
+    sections.push(['DẦU DO 0,001S-V', buildTankLine('be3')].join('\n'));
   }
 
   // DẦU DO 0,05S-II (B4)
   if (hasB4) {
-    sections.push([wrapTitle('DẦU DO 0,05S-II'), buildTankLine('be4')].join('\n'));
+    sections.push(['DẦU DO 0,05S-II', buildTankLine('be4')].join('\n'));
   }
 
   return sections.join('\n\n');
-}
-
-function updateReportPreview() {
-  const box = document.getElementById('reportPreviewBox');
-  if (!box) return;
-  const text = generateReportText();
-  box.textContent = text || 'Chưa có bể nào được nhập số đo — hãy nhập chiều cao (mm) để xem trước báo cáo.';
 }
 
 function copyTextFallback(text) {
@@ -2117,11 +1908,11 @@ function copySummaryText() {
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(text).then(onSuccess).catch(() => {
       if (copyTextFallback(text)) onSuccess();
-      else showToast('Không thể copy tự động, hãy mở phần Xem trước để copy.');
+      else showToast('Không thể copy tự động, vui lòng thử lại!');
     });
   } else {
     if (copyTextFallback(text)) onSuccess();
-    else showToast('Không thể copy tự động, hãy mở phần Xem trước để copy.');
+    else showToast('Không thể copy tự động, vui lòng thử lại!');
   }
 }
 
@@ -2513,10 +2304,6 @@ function bindNumpadEvents() {
 function registerPWA() {
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
-  }
-  if (isTouchDevice() && !isStandaloneMode()) {
-    const hint = document.getElementById('a2hsHint');
-    if (hint) hint.classList.add('visible');
   }
 }
 
