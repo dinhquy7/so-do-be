@@ -1,9 +1,10 @@
-const CACHE_NAME = 'do-be-ch42-v3';
+const CACHE_NAME = 'do-be-ch42-v4';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './favicon.svg',
+  './favicon-32.png',
   './apple-touch-icon.png',
   './icon-192.png',
   './icon-512.png'

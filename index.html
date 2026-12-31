@@ -14,6 +14,7 @@
   <meta name="format-detection" content="telephone=no" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
   <style>
@@ -76,64 +77,98 @@
     .app-header {
       background: linear-gradient(135deg, #0b3963 0%, #165d9c 100%);
       color: #fff;
-      padding: 16px 22px;
+      padding: 15px 22px;
       border-radius: var(--radius);
       margin-bottom: 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 14px;
       box-shadow: var(--shadow);
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 11px;
       min-width: 0;
     }
 
-    .brand-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 9px;
+    .brand-icon-wrap {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
       flex-shrink: 0;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+      overflow: hidden;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      display: block;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
     }
 
     .app-header h1 {
-      font-size: 1.12rem;
+      font-size: 1.08rem;
       font-weight: 800;
-      letter-spacing: 0.2px;
+      letter-spacing: 0.3px;
+      line-height: 1.15;
+      color: #ffffff;
+      white-space: nowrap;
+    }
+
+    .brand-sub {
       display: flex;
       align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      line-height: 1.2;
+      gap: 7px;
+      line-height: 1;
     }
 
     .badge-store {
       background: var(--accent);
       color: #fff;
-      font-size: 0.72rem;
+      font-size: 0.68rem;
       font-weight: 800;
-      padding: 3px 9px;
+      padding: 2.5px 8px;
       border-radius: 999px;
       text-transform: uppercase;
-      letter-spacing: 0.3px;
+      letter-spacing: 0.35px;
+      white-space: nowrap;
+    }
+
+    .brand-org {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #bfdbfe;
+      letter-spacing: 0.2px;
       white-space: nowrap;
     }
 
     .header-clock {
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: #e2e8f0;
-      background: rgba(255, 255, 255, 0.13);
-      padding: 5px 11px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #f1f5f9;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 6px 12px;
       border-radius: 999px;
       white-space: nowrap;
       font-variant-numeric: tabular-nums;
       flex-shrink: 0;
+      letter-spacing: 0.1px;
     }
 
     /* MAIN CARD */
@@ -915,30 +950,43 @@
 
       .app-header {
         border-radius: 0 0 18px 18px;
-        padding: calc(12px + var(--safe-top)) 14px 12px;
+        padding: calc(12px + var(--safe-top)) 15px 13px;
         margin-bottom: 10px;
+        gap: 10px;
+      }
+
+      .brand {
+        gap: 10px;
+      }
+
+      .brand-icon-wrap {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
       }
 
       .brand-icon {
-        width: 30px;
-        height: 30px;
+        width: 34px;
+        height: 34px;
       }
 
       .app-header h1 {
-        font-size: 0.88rem;
-        gap: 6px;
-        flex-wrap: nowrap;
-        white-space: nowrap;
+        font-size: 0.94rem;
+        letter-spacing: 0.25px;
       }
 
       .badge-store {
-        font-size: 0.66rem;
+        font-size: 0.64rem;
         padding: 2px 7px;
       }
 
-      .header-clock {
+      .brand-org {
         font-size: 0.72rem;
-        padding: 4px 8px;
+      }
+
+      .header-clock {
+        font-size: 0.75rem;
+        padding: 5px 10px;
       }
 
       .card {
@@ -1233,10 +1281,18 @@
 <div class="container">
   <header class="app-header">
     <div class="brand">
-      <img src="favicon.svg" alt="" class="brand-icon" />
-      <h1>ĐO BỂ XĂNG DẦU <span class="badge-store">CH 42</span></h1>
+      <div class="brand-icon-wrap">
+        <img src="favicon.svg" alt="Logo Đo Bể CH 42" class="brand-icon" />
+      </div>
+      <div class="brand-text">
+        <h1>ĐO BỂ XĂNG DẦU</h1>
+        <div class="brand-sub">
+          <span class="badge-store">CH 42</span>
+          <span class="brand-org">Petrolimex</span>
+        </div>
+      </div>
     </div>
-    <div class="header-clock" id="headerClock">--h-- • --/--/----</div>
+    <div class="header-clock" id="headerClock">--h-- • --/--/--</div>
   </header>
 
   <main class="card" id="mainCard">
@@ -1470,10 +1526,11 @@ function formatClockParts(date = new Date()) {
   const dd = pad(date.getDate());
   const mo = pad(date.getMonth() + 1);
   const yyyy = date.getFullYear();
+  const yy = String(yyyy).slice(-2);
   return {
     time: `${hh}h${mm}`,
     date: `${dd}/${mo}/${yyyy}`,
-    header: `${hh}h${mm} • ${dd}/${mo}/${yyyy}`
+    header: `${hh}h${mm} • ${dd}/${mo}/${yy}`
   };
 }
 
@@ -1970,40 +2027,57 @@ function buildTankLine(id) {
 }
 
 function generateReportText() {
+  const hasB1 = !!lastCalcRes.be1?.hasH;
+  const hasB2 = !!lastCalcRes.be2?.hasH;
+  const hasB3 = !!lastCalcRes.be3?.hasH;
+  const hasB4 = !!lastCalcRes.be4?.hasH;
+
+  if (!hasB1 && !hasB2 && !hasB3 && !hasB4) {
+    return '';
+  }
+
   const clock = formatClockParts();
   const shiftPart = prefs.shift ? ` - ${prefs.shift}` : '';
   const isBold = prefs.reportStyle === 'bold';
   const wrapTitle = text => isBold ? `**${text}**` : text;
 
-  const gasTotal = (lastCalcRes.be1?.actVol || 0) + (lastCalcRes.be2?.actVol || 0);
-  const gasTotalStr = fmtNum(gasTotal, gasTotal % 1 !== 0 ? 1 : 0);
-  const gasHeader = isBold
-    ? `**XĂNG (Tổng: ${gasTotalStr} L)**`
-    : (prefs.reportStyle === 'bracket'
-        ? `XĂNG (Tổng: 【${gasTotalStr} L】)`
-        : `XĂNG (Tổng: ▸ ${gasTotalStr} L)`);
-
-  const lines = [
-    wrapTitle(`ĐO BỂ CH 42${shiftPart} - ${clock.time} - ${clock.date}`),
-    '',
-    gasHeader,
-    '',
-    buildTankLine('be1'),
-    buildTankLine('be2'),
-    '',
-    wrapTitle('DẦU DO 0,001S-V'),
-    buildTankLine('be3'),
-    '',
-    wrapTitle('DẦU DO 0,05S-II'),
-    buildTankLine('be4')
+  const sections = [
+    wrapTitle(`ĐO BỂ CH 42${shiftPart} - ${clock.time} - ${clock.date}`)
   ];
 
-  return lines.join('\n');
+  // XĂNG (B1 / B2)
+  if (hasB1 && hasB2) {
+    const gasTotal = (lastCalcRes.be1?.actVol || 0) + (lastCalcRes.be2?.actVol || 0);
+    const gasTotalStr = fmtNum(gasTotal, gasTotal % 1 !== 0 ? 1 : 0);
+    const gasHeader = isBold
+      ? `**XĂNG (Tổng: ${gasTotalStr} L)**`
+      : (prefs.reportStyle === 'bracket'
+          ? `XĂNG (Tổng: 【${gasTotalStr} L】)`
+          : `XĂNG (Tổng: ▸ ${gasTotalStr} L)`);
+    sections.push([gasHeader, '', buildTankLine('be1'), buildTankLine('be2')].join('\n'));
+  } else if (hasB1 || hasB2) {
+    const singleId = hasB1 ? 'be1' : 'be2';
+    sections.push([wrapTitle('XĂNG'), buildTankLine(singleId)].join('\n'));
+  }
+
+  // DẦU DO 0,001S-V (B3)
+  if (hasB3) {
+    sections.push([wrapTitle('DẦU DO 0,001S-V'), buildTankLine('be3')].join('\n'));
+  }
+
+  // DẦU DO 0,05S-II (B4)
+  if (hasB4) {
+    sections.push([wrapTitle('DẦU DO 0,05S-II'), buildTankLine('be4')].join('\n'));
+  }
+
+  return sections.join('\n\n');
 }
 
 function updateReportPreview() {
   const box = document.getElementById('reportPreviewBox');
-  if (box) box.textContent = generateReportText();
+  if (!box) return;
+  const text = generateReportText();
+  box.textContent = text || 'Chưa có bể nào được nhập số đo — hãy nhập chiều cao (mm) để xem trước báo cáo.';
 }
 
 function copyTextFallback(text) {
@@ -2029,6 +2103,10 @@ function copyTextFallback(text) {
 function copySummaryText() {
   closeNumpad();
   const text = generateReportText();
+  if (!text) {
+    showToast('Chưa có bể nào được nhập số đo!');
+    return;
+  }
   const clock = formatClockParts();
 
   const onSuccess = () => {
