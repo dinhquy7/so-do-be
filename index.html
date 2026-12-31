@@ -406,6 +406,27 @@
       background: var(--warn-bg) !important;
     }
 
+    @keyframes shakeInput {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-5px); }
+      40% { transform: translateX(5px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .num-input.input-blocked,
+    .np-preview-val.input-blocked {
+      animation: shakeInput 0.28s ease-in-out;
+      border-color: var(--danger) !important;
+      background: var(--danger-bg) !important;
+      color: var(--danger) !important;
+    }
+
+    .np-preview-val.input-blocked {
+      background: transparent !important;
+      border-color: transparent !important;
+    }
+
     .num-input.np-active {
       border-color: #0b4a94 !important;
       box-shadow: 0 0 0 3px rgba(11, 74, 148, 0.22) !important;
@@ -1590,8 +1611,15 @@ function applyValuesSnapshot(data) {
   for (const m of TANK_META) {
     const row = data[m.id];
     if (!row) continue;
-    document.getElementById('all-h-' + m.id).value = row.h ?? '';
-    document.getElementById('all-hn-' + m.id).value = row.hn ?? '0';
+    const maxMm = TANKS[m.id].maxMm;
+    const hEl = document.getElementById('all-h-' + m.id);
+    const hnEl = document.getElementById('all-hn-' + m.id);
+    const hNum = parseNumInput(row.h);
+    const hnNum = parseNumInput(row.hn);
+    hEl.value = (!isNaN(hNum) && hNum > maxMm) ? String(maxMm) : (row.h ?? '');
+    hnEl.value = (!isNaN(hnNum) && hnNum > maxMm) ? String(maxMm) : (row.hn ?? '0');
+    hEl.dataset.lastValid = hEl.value;
+    hnEl.dataset.lastValid = hnEl.value;
     document.getElementById('all-start-' + m.id).value = row.start ?? '';
     document.getElementById('all-sold-' + m.id).value = row.sold ?? '';
   }
@@ -1662,14 +1690,14 @@ function initAllTanksTable() {
         <div class="input-col-mobile">
           <label class="field-label-mobile" for="all-h-${m.id}">Chiều cao (tối đa ${fmtNum(TANKS[m.id].maxMm)} mm)</label>
           <div class="num-input-wrap wrap-h">
-            <input type="text" ${roAttr} class="num-input input-h" id="all-h-${m.id}" data-tank="${m.id}" data-field="h" placeholder="Nhập mm" autocomplete="off" oninput="recalcAllTanks()" onkeydown="handleVerticalEnter(event, 'all-h-', ${idx})" />
+            <input type="text" ${roAttr} class="num-input input-h" id="all-h-${m.id}" data-tank="${m.id}" data-field="h" data-last-valid="" placeholder="Nhập mm" autocomplete="off" oninput="onHeightInput(this)" onkeydown="handleVerticalEnter(event, 'all-h-', ${idx})" />
             <span class="unit-inline">mm</span>
           </div>
         </div>
         <div class="input-col-mobile">
           <label class="field-label-mobile" for="all-hn-${m.id}">Nước Hn</label>
           <div class="num-input-wrap wrap-hn">
-            <input type="text" ${roNumAttr} class="num-input input-hn" id="all-hn-${m.id}" data-tank="${m.id}" data-field="hn" value="0" autocomplete="off" oninput="recalcAllTanks()" />
+            <input type="text" ${roNumAttr} class="num-input input-hn" id="all-hn-${m.id}" data-tank="${m.id}" data-field="hn" data-last-valid="0" value="0" autocomplete="off" oninput="onHeightInput(this)" />
             <span class="unit-inline">mm</span>
           </div>
         </div>
@@ -1759,6 +1787,67 @@ function updateSummaryCard(prefix, actVal, bookVal, hasH, hasBook) {
 }
 
 let lastCalcRes = {};
+let blockedWarnTimer = null;
+
+function notifyOverMaxBlocked(inputEl, maxMm) {
+  const tankId = inputEl.dataset.tank;
+  const meta = TANK_META.find(m => m.id === tankId);
+  const msg = `⚠ ${meta ? meta.name : 'Bể'} tối đa ${fmtNum(maxMm)} mm (không thể vượt barem)`;
+
+  if (navigator.vibrate) navigator.vibrate([22, 35, 22]);
+
+  inputEl.classList.remove('input-blocked');
+  void inputEl.offsetWidth;
+  inputEl.classList.add('input-blocked');
+  setTimeout(() => inputEl.classList.remove('input-blocked'), 320);
+
+  if (activeNpInput === inputEl) {
+    const pv = document.getElementById('npPreviewVal');
+    const live = document.getElementById('npPreviewLive');
+    if (pv) {
+      pv.classList.remove('input-blocked');
+      void pv.offsetWidth;
+      pv.classList.add('input-blocked');
+      setTimeout(() => pv.classList.remove('input-blocked'), 320);
+    }
+    if (live) {
+      live.textContent = msg;
+      live.className = 'np-preview-live warn';
+      clearTimeout(blockedWarnTimer);
+      blockedWarnTimer = setTimeout(() => {
+        if (activeNpInput === inputEl) syncNumpadPreview();
+      }, 1800);
+    }
+  } else {
+    showToast(msg);
+  }
+}
+
+function onHeightInput(inputEl) {
+  const tankId = inputEl.dataset.tank;
+  const field = inputEl.dataset.field;
+  const maxMm = TANKS[tankId].maxMm;
+  const raw = inputEl.value;
+
+  // Keep only numeric characters (allow decimal only for h on desktop)
+  const sanitized = field === 'h'
+    ? raw.replace(',', '.').replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1')
+    : raw.replace(/[^0-9]/g, '');
+
+  if (sanitized !== raw) {
+    inputEl.value = sanitized;
+  }
+
+  const num = parseNumInput(inputEl.value);
+  if (!isNaN(num) && num > maxMm) {
+    inputEl.value = inputEl.dataset.lastValid || '';
+    notifyOverMaxBlocked(inputEl, maxMm);
+    return;
+  }
+
+  inputEl.dataset.lastValid = inputEl.value;
+  recalcAllTanks();
+}
 
 function recalcAllTanks() {
   const res = {};
@@ -1898,6 +1987,7 @@ function generateReportText() {
     wrapTitle(`ĐO BỂ CH 42${shiftPart} - ${clock.time} - ${clock.date}`),
     '',
     gasHeader,
+    '',
     buildTankLine('be1'),
     buildTankLine('be2'),
     '',
@@ -1967,8 +2057,12 @@ function resetAllTanks() {
 
   lastClearedSnapshot = snap;
   for (const m of TANK_META) {
-    document.getElementById('all-h-' + m.id).value = '';
-    document.getElementById('all-hn-' + m.id).value = '0';
+    const hEl = document.getElementById('all-h-' + m.id);
+    const hnEl = document.getElementById('all-hn-' + m.id);
+    hEl.value = '';
+    hEl.dataset.lastValid = '';
+    hnEl.value = '0';
+    hnEl.dataset.lastValid = '0';
     document.getElementById('all-start-' + m.id).value = '';
     document.getElementById('all-sold-' + m.id).value = '';
   }
@@ -2083,6 +2177,7 @@ function closeNumpad() {
     // Restore '0' for water Hn if left empty
     if (activeNpInput.dataset.field === 'hn' && activeNpInput.value.trim() === '') {
       activeNpInput.value = '0';
+      activeNpInput.dataset.lastValid = '0';
       recalcAllTanks();
     }
     activeNpInput.classList.remove('np-active');
@@ -2143,33 +2238,50 @@ function npTriggerInput(el) {
 
 function npPress(token) {
   if (!activeNpInput) return;
-  let cur = activeNpInput.value || '';
-
-  if (npReplaceOnFirstPress) {
-    cur = '';
-  }
-  npReplaceOnFirstPress = false;
+  const prevVal = activeNpInput.value || '';
+  const prevReplace = npReplaceOnFirstPress;
+  let cur = prevReplace ? '' : prevVal;
+  let nextReplace = false;
 
   // Prevent leading duplicate zeros when empty or "0"
   if (cur === '' || cur === '0') {
     if (token === '0' || token === '00' || token === '000') {
       cur = '0';
-      npReplaceOnFirstPress = true;
+      nextReplace = true;
     } else {
       cur = token;
     }
   } else {
-    const maxLen = (activeNpInput.dataset.field === 'h' || activeNpInput.dataset.field === 'hn') ? 5 : 7;
+    const field = activeNpInput.dataset.field;
+    const maxLen = (field === 'h' || field === 'hn') ? 5 : 7;
     if (cur.length + token.length > maxLen) {
       const remaining = maxLen - cur.length;
-      if (remaining <= 0) return;
+      if (remaining <= 0) {
+        if (field === 'h' || field === 'hn') {
+          notifyOverMaxBlocked(activeNpInput, TANKS[activeNpInput.dataset.tank].maxMm);
+        }
+        return;
+      }
       cur += token.slice(0, remaining);
     } else {
       cur += token;
     }
   }
 
+  // Strictly block entering height / water height exceeding tank barem maxMm
+  const field = activeNpInput.dataset.field;
+  if (field === 'h' || field === 'hn') {
+    const maxMm = TANKS[activeNpInput.dataset.tank].maxMm;
+    const candidateNum = parseNumInput(cur);
+    if (!isNaN(candidateNum) && candidateNum > maxMm) {
+      notifyOverMaxBlocked(activeNpInput, maxMm);
+      return;
+    }
+  }
+
+  npReplaceOnFirstPress = nextReplace;
   activeNpInput.value = cur;
+  activeNpInput.dataset.lastValid = cur;
   npTriggerInput(activeNpInput);
 }
 
@@ -2177,7 +2289,9 @@ function npBackspace() {
   if (!activeNpInput) return;
   npReplaceOnFirstPress = false;
   const cur = activeNpInput.value || '';
-  activeNpInput.value = cur.slice(0, -1);
+  const next = cur.slice(0, -1);
+  activeNpInput.value = next;
+  activeNpInput.dataset.lastValid = next;
   npTriggerInput(activeNpInput);
 }
 
@@ -2185,6 +2299,7 @@ function npClearCurrent() {
   if (!activeNpInput) return;
   npReplaceOnFirstPress = false;
   activeNpInput.value = '';
+  activeNpInput.dataset.lastValid = '';
   npTriggerInput(activeNpInput);
 }
 
