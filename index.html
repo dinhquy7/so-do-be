@@ -9,7 +9,7 @@
   <meta name="application-name" content="Đo Bể 42" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Đo Bể 42" />
   <meta name="format-detection" content="telephone=no" />
   <link rel="manifest" href="manifest.json" />
@@ -47,11 +47,15 @@
       margin: 0;
       padding: 0;
       -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
     }
 
     html {
       background: var(--primary-dark);
       height: 100%;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
     }
 
     body {
@@ -62,6 +66,16 @@
       min-height: 100%;
       padding: 16px;
       overscroll-behavior-y: contain;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .num-input {
+        -webkit-user-select: text;
+        user-select: text;
+      }
     }
 
     body.numpad-open {
@@ -216,52 +230,53 @@
       flex-wrap: wrap;
     }
 
-    .toggle-pill {
+    /* iOS ALARM-STYLE TOGGLE SWITCH */
+    .ios-switch-btn {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      padding: 7px 12px;
-      border-radius: 999px;
-      border: 1.5px solid var(--border-strong);
-      background: var(--surface-2);
-      color: var(--text);
-      font-size: 0.82rem;
-      font-weight: 700;
+      gap: 9px;
+      background: transparent;
+      border: none;
+      padding: 3px 2px;
       cursor: pointer;
-      transition: all 0.15s ease;
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 700;
       user-select: none;
       -webkit-user-select: none;
+      -webkit-touch-callout: none;
     }
 
-    .toggle-pill.active {
-      background: #eff6ff;
-      border-color: var(--primary);
-      color: var(--primary);
-    }
-
-    .toggle-dot {
-      width: 16px;
-      height: 16px;
+    .ios-switch-track {
+      position: relative;
+      width: 50px;
+      height: 30px;
       border-radius: 999px;
-      border: 2px solid #94a3b8;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.15s ease;
+      background: #cbd5e1;
+      transition: background-color 0.24s cubic-bezier(0.22, 1, 0.36, 1);
       flex-shrink: 0;
+      box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.14);
     }
 
-    .toggle-pill.active .toggle-dot {
-      background: var(--primary);
-      border-color: var(--primary);
-    }
-
-    .toggle-pill.active .toggle-dot::after {
-      content: "";
-      width: 6px;
-      height: 6px;
+    .ios-switch-knob {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 26px;
+      height: 26px;
       border-radius: 999px;
-      background: #fff;
+      background: #ffffff;
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.24), 0 0 1px rgba(15, 23, 42, 0.12);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ios-switch-btn.active .ios-switch-track {
+      background: #34c759;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .ios-switch-btn.active .ios-switch-knob {
+      transform: translateX(20px);
     }
 
     .mobile-only-toggle {
@@ -316,10 +331,10 @@
       border-radius: 9px;
     }
 
-    /* UNIFIED RESPONSIVE TANK GRID (TABLE ON DESKTOP, CARDS ON MOBILE) */
+    /* UNIFIED RESPONSIVE TANK GRID (9-COL TABLE ON DESKTOP, COMPACT CARDS ON MOBILE) */
     .tanks-head {
       display: grid;
-      grid-template-columns: 62px 1.35fr 92px 66px 96px 104px 104px 96px 86px 94px;
+      grid-template-columns: 62px 1.4fr 104px 104px 108px 108px 104px 92px 98px;
       gap: 8px;
       align-items: center;
       padding: 9px 10px;
@@ -336,10 +351,6 @@
       text-align: right;
     }
 
-    .tanks-head .center-col {
-      text-align: center;
-    }
-
     .tanks-list {
       display: flex;
       flex-direction: column;
@@ -347,7 +358,7 @@
 
     .tank-row {
       display: grid;
-      grid-template-columns: 62px 1.35fr 92px 66px 96px 104px 104px 96px 86px 94px;
+      grid-template-columns: 62px 1.4fr 104px 104px 108px 108px 104px 92px 98px;
       gap: 8px;
       align-items: center;
       padding: 10px;
@@ -852,10 +863,24 @@
       }
 
       .app-header {
+        background: linear-gradient(180deg, #0b3963 0%, #0e4679 58%, #165d9c 100%);
         border-radius: 0 0 18px 18px;
-        padding: calc(12px + var(--safe-top)) 15px 13px;
-        margin-bottom: 10px;
+        padding: calc(14px + var(--safe-top)) 15px 14px;
+        margin-bottom: 8px;
         gap: 10px;
+      }
+
+      /* Extra top clearance in iOS Home Screen standalone mode so title stays completely below status bar blur */
+      html.is-standalone .app-header {
+        padding-top: max(18px, calc(var(--safe-top) + 22px));
+        padding-bottom: 14px;
+      }
+
+      @media (display-mode: standalone) {
+        .app-header {
+          padding-top: max(18px, calc(var(--safe-top) + 22px));
+          padding-bottom: 14px;
+        }
       }
 
       .brand {
@@ -896,7 +921,14 @@
       }
 
       .toolbar {
-        margin-bottom: 9px;
+        justify-content: flex-end;
+        margin-bottom: 7px;
+        padding: 0 2px;
+      }
+
+      .toolbar-left {
+        width: 100%;
+        justify-content: flex-end;
       }
 
       .toolbar-right {
@@ -919,11 +951,11 @@
         display: flex;
         flex-direction: column;
         align-items: stretch;
-        gap: 8px;
+        gap: 7px;
         background: var(--surface);
         border: 1.5px solid var(--border);
         border-radius: 14px;
-        padding: 10px 12px;
+        padding: 10px 11px;
         box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
       }
 
@@ -933,50 +965,53 @@
 
       .tank-row.has-active-input {
         border-color: var(--primary);
-        box-shadow: 0 0 0 2px rgba(15, 76, 129, 0.12);
+        box-shadow: 0 0 0 2px rgba(15, 76, 129, 0.14);
       }
 
       .tank-mobile-top {
-        display: flex;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 96px 76px;
         align-items: center;
-        justify-content: space-between;
         gap: 8px;
       }
 
       .tank-mobile-title {
         display: flex;
         align-items: center;
-        gap: 8px;
+        gap: 7px;
         min-width: 0;
       }
 
       .tank-id-badge {
-        font-size: 0.82rem;
-        padding: 3px 8px;
+        font-size: 0.78rem;
+        padding: 3px 7px;
         flex-shrink: 0;
       }
 
       .tank-fuel-name {
-        font-size: 0.86rem;
+        font-size: 0.83rem;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
       }
 
       .tank-nozzle {
-        font-size: 0.72rem;
+        font-size: 0.69rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
 
       .val-act {
-        font-size: 1.18rem;
+        font-size: 1.06rem;
         line-height: 1.1;
         white-space: nowrap;
-        flex-shrink: 0;
+        text-align: right;
       }
 
       .val-act .act-unit {
         display: inline;
-        font-size: 0.78rem;
+        font-size: 0.72rem;
         font-weight: 700;
         color: var(--muted);
         margin-left: 2px;
@@ -984,11 +1019,10 @@
 
       .tank-progress {
         display: block;
-        height: 4px;
+        height: 3.5px;
         background: #e2e8f0;
         border-radius: 999px;
         overflow: hidden;
-        margin-top: -2px;
       }
 
       .tank-progress-bar {
@@ -1001,12 +1035,6 @@
       .tank-row.fuel-gas .tank-progress-bar { background: #2563eb; }
       .tank-row.fuel-do1 .tank-progress-bar { background: #f59e0b; }
       .tank-row.fuel-do2 .tank-progress-bar { background: #10b981; }
-
-      .tank-measure-inputs {
-        display: grid;
-        grid-template-columns: 1fr 88px;
-        gap: 8px;
-      }
 
       .input-col-mobile {
         display: flex;
@@ -1022,22 +1050,29 @@
       }
 
       .num-input {
-        font-size: 17px;
-        min-height: 44px;
-        padding: 8px 38px 8px 10px;
+        font-size: 16px;
+        min-height: 40px;
+        padding: 7px 32px 7px 8px;
         border-radius: 10px;
       }
 
-      .num-input.input-hn {
-        padding: 8px 36px 8px 8px;
-        text-align: right;
+      .num-input.input-h {
+        min-height: 38px;
+        padding: 6px 30px 6px 7px;
+        font-size: 16px;
+        background: #f8fafc;
+      }
+
+      .num-input.input-liter {
+        min-height: 42px;
+        padding: 7px 26px 7px 10px;
       }
 
       .unit-inline {
         display: block;
         position: absolute;
-        right: 9px;
-        font-size: 0.74rem;
+        right: 7px;
+        font-size: 0.71rem;
         font-weight: 700;
         color: #94a3b8;
         pointer-events: none;
@@ -1158,7 +1193,6 @@
     @media (min-width: 861px) {
       .tank-mobile-top,
       .tank-mobile-title,
-      .tank-measure-inputs,
       .input-col-mobile,
       .book-stat-item {
         display: contents;
@@ -1187,9 +1221,9 @@
   <main class="card" id="mainCard">
     <div class="toolbar">
       <div class="toolbar-left">
-        <button type="button" class="toggle-pill mobile-only-toggle" id="btnToggleBook" onclick="toggleBookMode()">
-          <span class="toggle-dot"></span>
+        <button type="button" class="ios-switch-btn mobile-only-toggle" id="btnToggleBook" role="switch" aria-checked="false" onclick="toggleBookMode()">
           <span>Đối soát sổ sách</span>
+          <span class="ios-switch-track" aria-hidden="true"><span class="ios-switch-knob"></span></span>
         </button>
       </div>
       <div class="toolbar-right">
@@ -1205,7 +1239,6 @@
       <div>Bể</div>
       <div>Mặt hàng / Vòi</div>
       <div class="num-col">Chiều cao (mm)</div>
-      <div class="center-col">Nước (mm)</div>
       <div class="num-col">Tồn thực tế (L)</div>
       <div class="num-col">Tồn đầu ca (L)</div>
       <div class="num-col">Lượng bán (L)</div>
@@ -1445,7 +1478,10 @@ function applyPrefsUI() {
   const card = document.getElementById('mainCard');
   const btn = document.getElementById('btnToggleBook');
   if (card) card.classList.toggle('show-book', !!prefs.showBook);
-  if (btn) btn.classList.toggle('active', !!prefs.showBook);
+  if (btn) {
+    btn.classList.toggle('active', !!prefs.showBook);
+    btn.setAttribute('aria-checked', prefs.showBook ? 'true' : 'false');
+  }
 }
 
 function toggleBookMode() {
@@ -1467,7 +1503,6 @@ function getCurrentValuesSnapshot() {
   for (const m of TANK_META) {
     data[m.id] = {
       h: document.getElementById('all-h-' + m.id).value,
-      hn: document.getElementById('all-hn-' + m.id).value,
       start: document.getElementById('all-start-' + m.id).value,
       sold: document.getElementById('all-sold-' + m.id).value
     };
@@ -1482,13 +1517,9 @@ function applyValuesSnapshot(data) {
     if (!row) continue;
     const maxMm = TANKS[m.id].maxMm;
     const hEl = document.getElementById('all-h-' + m.id);
-    const hnEl = document.getElementById('all-hn-' + m.id);
     const hNum = parseNumInput(row.h);
-    const hnNum = parseNumInput(row.hn);
     hEl.value = (!isNaN(hNum) && hNum > maxMm) ? String(maxMm) : (row.h ?? '');
-    hnEl.value = (!isNaN(hnNum) && hnNum > maxMm) ? String(maxMm) : (row.hn ?? '0');
     hEl.dataset.lastValid = hEl.value;
-    hnEl.dataset.lastValid = hnEl.value;
     document.getElementById('all-start-' + m.id).value = row.start ?? '';
     document.getElementById('all-sold-' + m.id).value = row.sold ?? '';
   }
@@ -1548,29 +1579,16 @@ function initAllTanksTable() {
             <div class="tank-nozzle">${m.nozzle}</div>
           </div>
         </div>
+        <div class="num-input-wrap wrap-h">
+          <input type="text" ${roAttr} class="num-input input-h" id="all-h-${m.id}" data-tank="${m.id}" data-field="h" data-last-valid="" aria-label="Chiều cao ${m.name} (tối đa ${fmtNum(TANKS[m.id].maxMm)} mm)" autocomplete="off" oninput="onHeightInput(this)" onkeydown="handleVerticalEnter(event, 'all-h-', ${idx})" />
+          <span class="unit-inline">mm</span>
+        </div>
         <div class="val-cell val-act" id="all-act-wrap-${m.id}">
           <span id="all-act-${m.id}">0</span><span class="act-unit">L</span>
         </div>
       </div>
 
       <div class="tank-progress"><div class="tank-progress-bar" id="bar-${m.id}"></div></div>
-
-      <div class="tank-measure-inputs">
-        <div class="input-col-mobile">
-          <label class="field-label-mobile" for="all-h-${m.id}">Chiều cao (tối đa ${fmtNum(TANKS[m.id].maxMm)} mm)</label>
-          <div class="num-input-wrap wrap-h">
-            <input type="text" ${roAttr} class="num-input input-h" id="all-h-${m.id}" data-tank="${m.id}" data-field="h" data-last-valid="" placeholder="Nhập mm" autocomplete="off" oninput="onHeightInput(this)" onkeydown="handleVerticalEnter(event, 'all-h-', ${idx})" />
-            <span class="unit-inline">mm</span>
-          </div>
-        </div>
-        <div class="input-col-mobile">
-          <label class="field-label-mobile" for="all-hn-${m.id}">Nước Hn</label>
-          <div class="num-input-wrap wrap-hn">
-            <input type="text" ${roNumAttr} class="num-input input-hn" id="all-hn-${m.id}" data-tank="${m.id}" data-field="hn" data-last-valid="0" value="0" autocomplete="off" oninput="onHeightInput(this)" />
-            <span class="unit-inline">mm</span>
-          </div>
-        </div>
-      </div>
 
       <div class="book-fields-group">
         <div class="input-col-mobile">
@@ -1606,26 +1624,24 @@ function initAllTanksTable() {
     </div>
   `).join('');
 
-  // Reorder DOM cells for desktop grid order cleanly via CSS order on desktop!
   applyDesktopColumnOrder();
 }
 
 function applyDesktopColumnOrder() {
-  // Desktop grid expects 10 columns:
-  // 1: badge, 2: info, 3: h, 4: hn, 5: act, 6: start, 7: sold, 8: book, 9: hc, 10: diff
+  // Desktop grid 9 columns:
+  // 1: badge, 2: info, 3: h, 4: act, 5: start, 6: sold, 7: book, 8: hc, 9: diff
   const style = document.createElement('style');
   style.textContent = `
     @media (min-width: 861px) {
       .tank-row .tank-id-badge { order: 1; }
       .tank-row .tank-info { order: 2; }
       .tank-row .wrap-h { order: 3; }
-      .tank-row .wrap-hn { order: 4; }
-      .tank-row .val-act { order: 5; }
-      .tank-row .wrap-start { order: 6; }
-      .tank-row .wrap-sold { order: 7; }
-      .tank-row .val-book { order: 8; }
-      .tank-row .val-hc { order: 9; }
-      .tank-row [id^="all-diff-"] { order: 10; }
+      .tank-row .val-act { order: 4; }
+      .tank-row .wrap-start { order: 5; }
+      .tank-row .wrap-sold { order: 6; }
+      .tank-row .val-book { order: 7; }
+      .tank-row .val-hc { order: 8; }
+      .tank-row [id^="all-diff-"] { order: 9; }
     }
   `;
   document.head.appendChild(style);
@@ -1724,7 +1740,6 @@ function recalcAllTanks() {
     const t = TANKS[m.id];
     const hInput = document.getElementById('all-h-' + m.id);
     const h = parseNumInput(hInput.value);
-    const hn = parseNumInput(document.getElementById('all-hn-' + m.id).value) || 0;
     const startRaw = document.getElementById('all-start-' + m.id).value.trim();
     const soldRaw = document.getElementById('all-sold-' + m.id).value.trim();
 
@@ -1740,15 +1755,12 @@ function recalcAllTanks() {
 
     let actVol = 0;
     if (hasH) {
-      const vTotal = lookupVolume(m.id, h).vol;
-      const vWater = hn > 0 ? lookupVolume(m.id, hn).vol : 0;
-      actVol = Math.max(0, vTotal - vWater);
+      actVol = lookupVolume(m.id, h).vol;
     }
 
     res[m.id] = {
       h: hasH ? h : 0,
       hRaw: hInput.value.trim(),
-      hn,
       actVol,
       book,
       hasH,
@@ -1813,11 +1825,10 @@ function emphasizeLiters(litersStr) {
 
 function buildTankLine(id) {
   const m = TANK_META.find(x => x.id === id);
-  const r = lastCalcRes[id] || { hRaw: '', hn: 0, actVol: 0, hasBook: false, hasH: false, book: 0 };
+  const r = lastCalcRes[id] || { hRaw: '', actVol: 0, hasBook: false, hasH: false, book: 0 };
   const hDisplay = r.hRaw !== '' ? r.hRaw : '0';
   const actStr = fmtNum(r.actVol, r.actVol % 1 !== 0 ? 1 : 0);
-  const waterPart = r.hn > 0 ? ` (Nước ${r.hn}mm)` : '';
-  let line = `- ${m.short}: ${hDisplay}mm${waterPart} -> ${emphasizeLiters(actStr)}`;
+  let line = `- ${m.short}: ${hDisplay}mm -> ${emphasizeLiters(actStr)}`;
 
   if (r.hasBook) {
     const bookStr = fmtNum(r.book, r.book % 1 !== 0 ? 1 : 0);
@@ -1879,6 +1890,8 @@ function copyTextFallback(text) {
   ta.style.top = '-9999px';
   ta.style.left = '-9999px';
   ta.style.opacity = '0';
+  ta.style.userSelect = 'text';
+  ta.style.webkitUserSelect = 'text';
   document.body.appendChild(ta);
   ta.focus();
   ta.select();
@@ -1918,7 +1931,7 @@ function copySummaryText() {
 
 function resetAllTanks() {
   const snap = getCurrentValuesSnapshot();
-  const hasAny = TANK_META.some(m => snap[m.id].h || snap[m.id].start || snap[m.id].sold || (snap[m.id].hn && snap[m.id].hn !== '0'));
+  const hasAny = TANK_META.some(m => snap[m.id].h || snap[m.id].start || snap[m.id].sold);
   if (!hasAny) {
     showToast('Bảng đang trống');
     return;
@@ -1927,11 +1940,8 @@ function resetAllTanks() {
   lastClearedSnapshot = snap;
   for (const m of TANK_META) {
     const hEl = document.getElementById('all-h-' + m.id);
-    const hnEl = document.getElementById('all-hn-' + m.id);
     hEl.value = '';
     hEl.dataset.lastValid = '';
-    hnEl.value = '0';
-    hnEl.dataset.lastValid = '0';
     document.getElementById('all-start-' + m.id).value = '';
     document.getElementById('all-sold-' + m.id).value = '';
   }
@@ -2043,12 +2053,6 @@ function openNumpad(inputEl) {
 function closeNumpad() {
   cancelDelHold();
   if (activeNpInput) {
-    // Restore '0' for water Hn if left empty
-    if (activeNpInput.dataset.field === 'hn' && activeNpInput.value.trim() === '') {
-      activeNpInput.value = '0';
-      activeNpInput.dataset.lastValid = '0';
-      recalcAllTanks();
-    }
     activeNpInput.classList.remove('np-active');
     const row = activeNpInput.closest('.tank-row');
     if (row) row.classList.remove('has-active-input');
@@ -2302,6 +2306,15 @@ function bindNumpadEvents() {
 
 // Register Service Worker for PWA / Offline / Add to Home Screen
 function registerPWA() {
+  if (isStandaloneMode()) {
+    document.documentElement.classList.add('is-standalone');
+  }
+  if (isTouchDevice()) {
+    document.addEventListener('selectstart', e => {
+      if (e.target && e.target.tagName !== 'TEXTAREA') e.preventDefault();
+    });
+    document.addEventListener('contextmenu', e => e.preventDefault());
+  }
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
